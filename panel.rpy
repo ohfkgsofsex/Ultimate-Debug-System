@@ -474,7 +474,7 @@ init -100 python in uds_panel:
             if node is None:
                 continue
             path = node.filename.replace('\\', '/')
-            if 'ultimate_debug_system/' in path:
+            if 'Ultimate-Debug-System/' in path:
                 continue
             if path.startswith('renpy/') or '/renpy/common/' in path:
                 engine.append((node.filename, node.linenumber))
@@ -544,10 +544,10 @@ init 999 python in uds_panel:
         renpy.config.top_layers.append('uds_panel_layer')
     if show_panel not in renpy.config.interact_callbacks:
         renpy.config.interact_callbacks.append(show_panel)
-    renpy.store.mods['uds_panel_mod_menu'] = '{font=ultimate_debug_system/assets/cga.ttf}{size=24}[[Ultimate Debug System] Настройки{/size}{/font}'
+    renpy.store.mods['uds_panel_mod_menu'] = '{font=Ultimate-Debug-System/assets/cga.ttf}{size=24}[[Ultimate Debug System] Настройки{/size}{/font}'
 
 style uds_panel_text is default:
-    font 'ultimate_debug_system/assets/cga.ttf'
+    font 'Ultimate-Debug-System/assets/cga.ttf'
     size 8
     color '#fff'
     outlines []
@@ -557,8 +557,8 @@ style uds_panel_button is default:
     margin (0, 0)
     background Solid('#fff')
     hover_background Solid('#999')
-    hover_sound 'ultimate_debug_system/assets/hover.mp3'
-    activate_sound 'ultimate_debug_system/assets/activate.mp3'
+    hover_sound 'Ultimate-Debug-System/assets/hover.mp3'
+    activate_sound 'Ultimate-Debug-System/assets/activate.mp3'
     keyboard_focus False
 style uds_panel_button_text is uds_panel_text:
     color '#000'

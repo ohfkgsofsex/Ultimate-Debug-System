@@ -322,7 +322,7 @@ init -80 python in uds_console:
             return result
 
 style uds_console_text is uds_panel_text:
-    font 'ultimate_debug_system/assets/vga.ttf'
+    font 'Ultimate-Debug-System/assets/vga.ttf'
     size 16
 style uds_console_button is uds_panel_button:
     keyboard_focus True

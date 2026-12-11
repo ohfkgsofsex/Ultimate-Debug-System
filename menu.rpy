@@ -1,6 +1,6 @@
 label uds_panel_mod_menu:
-    play music "ultimate_debug_system/assets/industrial_beat_st.ogg" noloop
-    queue music "ultimate_debug_system/assets/industrial_beat_lp.ogg" loop
+    play music "Ultimate-Debug-System/assets/industrial_beat_st.ogg" noloop
+    queue music "Ultimate-Debug-System/assets/industrial_beat_lp.ogg" loop
     show screen uds_panel_settings
     while renpy.get_screen('uds_panel_settings') is not None:
         pause
