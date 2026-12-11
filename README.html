@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Ultimate Debug System</title>
+<style>
+:root { color-scheme: light dark; --bg:#ffffff; --ink:#242a30; --muted:#57616b; --line:#dce1e5; --soft:#f3f5f6; --accent:#006c68; --select:#ceeae6; }
+* { box-sizing:border-box; }
+html { scroll-padding-top:2rem; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.75 system-ui,-apple-system,"Segoe UI",sans-serif; }
+a { color:var(--accent); text-underline-offset:.2em; text-decoration-thickness:1px; }
+a:hover { text-decoration-thickness:2px; }
+:focus-visible { outline:2px solid var(--accent); outline-offset:4px; }
+::selection { background:var(--select); color:var(--ink); }
+.skip { position:absolute; left:1rem; top:-8rem; padding:.5rem 1rem; background:var(--bg); z-index:2; }
+.skip:focus { top:1rem; }
+header { max-width:1180px; margin:auto; padding:24px 32px; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; gap:20px; }
+.brand { color:var(--ink); font-weight:650; text-decoration:none; line-height:1.4; }
+.documents { display:flex; gap:24px; flex-wrap:wrap; font-size:14px; }
+.documents a { color:var(--muted); text-decoration:none; }
+.documents a[aria-current] { color:var(--accent); text-decoration:underline; font-weight:600; }
+.layout { display:grid; grid-template-columns:230px minmax(0,1fr); gap:64px; max-width:1180px; margin:auto; padding:48px 32px 72px; }
+aside { align-self:start; position:sticky; top:24px; max-height:calc(100vh - 48px); overflow:auto; scrollbar-width:thin; scrollbar-color:var(--line) var(--bg); padding:0 6px 6px 0; }
+.contents-label { margin:0 0 16px; font-size:14px; font-weight:650; }
+.contents { list-style:none; padding:0; margin:0; }
+.contents li { margin:0 0 10px; font-size:14px; line-height:1.5; }
+.contents a { color:var(--muted); text-decoration:none; }
+.contents a:hover { color:var(--accent); text-decoration:underline; }
+main { min-width:0; max-width:74ch; }
+h1,h2,h3 { line-height:1.25; text-wrap:balance; }
+h1 { font-size:clamp(28px,3vw,40px); letter-spacing:-.025em; margin:0 0 24px; font-weight:700; }
+h2 { font-size:25px; letter-spacing:-.015em; margin:56px 0 20px; padding-top:24px; border-top:1px solid var(--line); }
+h3 { font-size:20px; margin:32px 0 12px; }
+p { margin:0 0 20px; overflow-wrap:anywhere; }
+ul,ol { padding-left:24px; margin:0 0 24px; }
+li { padding-left:3px; margin:0 0 10px; overflow-wrap:anywhere; }
+code { font: .88em/1.6 Consolas,"Cascadia Mono","Liberation Mono",monospace; background:var(--soft); border-radius:3px; padding:2px 5px; overflow-wrap:anywhere; }
+pre { background:var(--soft); border:1px solid var(--line); border-radius:6px; padding:20px; margin:24px 0; overflow:auto; scrollbar-width:thin; scrollbar-color:var(--muted) var(--soft); tab-size:4; }
+pre code { background:none; padding:0; border-radius:0; overflow-wrap:normal; font-size:14px; }
+pre:focus-visible { outline-offset:3px; }
+blockquote { margin:24px 0; padding:20px; background:var(--soft); border:1px solid var(--line); }
+blockquote p:last-child { margin-bottom:0; }
+table { display:block; overflow:auto; border-collapse:collapse; margin:24px 0; font-variant-numeric:tabular-nums; }
+th,td { padding:10px 16px; border:1px solid var(--line); text-align:left; }
+footer { margin-top:56px; padding-top:20px; border-top:1px solid var(--line); font-size:14px; }
+.mobile-contents { display:none; }
+@media (prefers-color-scheme:dark) { :root { --bg:#191d21; --ink:#e0e5e9; --muted:#a9b3bc; --line:#3a424a; --soft:#23292f; --accent:#87d4c8; --select:#315751; } }
+@media (max-width:900px) { .layout { gap:32px; grid-template-columns:200px minmax(0,1fr); } }
+@media (max-width:720px) { header { padding:20px; align-items:flex-start; flex-direction:column; gap:12px; } .layout { display:block; padding:28px 20px 48px; } aside { display:none; } .mobile-contents { display:block; border:1px solid var(--line); border-radius:6px; padding:12px 16px; margin:0 0 28px; } summary { cursor:pointer; font-weight:600; } .mobile-contents .contents { margin-top:16px; } h2 { font-size:23px; margin-top:40px; } pre { padding:16px; } }
+@media print { :root { color-scheme:light; --bg:white; --ink:black; --muted:#444; --line:#ccc; --soft:#f5f5f5; --accent:#00534f; } body { font-size:11pt; } header,aside,.mobile-contents,.skip,footer { display:none; } .layout { display:block; padding:0; } main { max-width:none; } h1,h2,h3 { break-after:avoid; } pre { white-space:pre-wrap; overflow-wrap:anywhere; break-inside:avoid; } pre code { white-space:pre-wrap; overflow-wrap:anywhere; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Перейти к содержимому</a>
+<header><a class="brand" href="README.html">Ultimate Debug System</a><nav class="documents" aria-label="Документация"><a href="README.html" aria-current="page">Руководство</a><a href="API.html">API для модов</a></nav></header>
+<div class="layout">
+<aside><nav aria-label="Оглавление"><p class="contents-label">На этой странице</p><ul class="contents"><li><a href="#section-1">Установка</a></li><li><a href="#panel-settings">Панель и настройки</a></li><li><a href="#section-4">Консоль</a></li><li><a href="#commands">Команды</a></li><li><a href="#section-2">API для модов</a></li><li><a href="#section-7">Совместимость</a></li><li><a href="#section-8">Проверка</a></li><li><a href="#license">Лицензия</a></li><li><a href="#credits">Авторство шрифтов</a></li></ul></nav></aside>
+<main id="content">
+<details class="mobile-contents"><summary>На этой странице</summary><nav aria-label="Оглавление на узком экране"><ul class="contents"><li><a href="#section-1">Установка</a></li><li><a href="#panel-settings">Панель и настройки</a></li><li><a href="#section-4">Консоль</a></li><li><a href="#commands">Команды</a></li><li><a href="#section-2">API для модов</a></li><li><a href="#section-7">Совместимость</a></li><li><a href="#section-8">Проверка</a></li><li><a href="#license">Лицензия</a></li><li><a href="#credits">Авторство шрифтов</a></li></ul></nav></details>
+<article><h1 id="top">Ultimate Debug System</h1>
+<p>Панель отладки и командная консоль для Ren’Py 7.4.11 / Python 2.7.</p>
+<h2 id="section-1">Установка</h2>
+<p>Поместите папку <code>ultimate_debug_system</code> в <code>game</code>, сохранив её название. Нужны <code>panel.rpy</code>, <code>menu.rpy</code>, <code>api.rpy</code>, <code>console.rpy</code>, <code>commands.rpy</code>, <code>fixes.rpy</code> и папка <code>assets</code>. Папки <code>tools</code> и <code>verification</code> для установки не требуются.</p>
+<p>При обновлении с UDM уберите старую папку <code>ultimate_debug_menu</code>, чтобы не загружать обе версии. Сохранённые настройки UDM подхватятся автоматически.</p>
+<h2 id="panel-settings">Панель и настройки</h2>
+<p>Панель включена по умолчанию, в том числе в меню. Она показывает:</p>
+<ul>
+<li>FPS и время кадра: текущие, средние, минимальные и максимальные значения.</li>
+<li>Контексты и позиции в сценарии, слои, изображения и экраны.</li>
+<li>Координаты мыши, физическое разрешение окна и время с загрузки скриптов.</li>
+<li>Аудиоканалы, очереди, позицию и доступную движку длительность воспроизведения.</li>
+<li>Python-объекты и выражения, добавленные командой <code>watch</code>, в разделе «Наблюдение» сразу под производительностью.</li>
+</ul>
+<p>Откройте <strong>mods → Ultimate Debug System</strong>, чтобы настроить панель:</p>
+<ul>
+<li><code>↑</code> / <code>↓</code> меняют порядок разделов.</li>
+<li><code>X</code> отключает раздел полностью: данные для него не собираются. Включить его можно в том же меню.</li>
+<li><code>+</code> / <code>−</code> на панели сворачивают и раскрывают разделы.</li>
+<li><strong>По умолчанию</strong> включает панель и все разделы, восстанавливает исходный порядок и раскрывает производительность.</li>
+<li><strong>Назад</strong> или Escape закрывают настройки.</li>
+</ul>
+<p>Включение, порядок и сворачивание сохраняются в <code>persistent.uds_panel_settings_v1</code> при штатном сохранении настроек движком и восстанавливаются после перезапуска и перезагрузки скриптов. Обновление панели — каждые 0,1 с. В заголовке доступны консоль, перезагрузка <code>R</code> и переключатель автоперезагрузки.</p>
+<p>Автор кода и музыки настроек — <strong>140 kilograms of sex</strong>. Музыка распространяется по <a href="assets/MUSIC_LICENSE.txt">лицензии CC BY-NC 4.0</a>. Вступление сменяется зацикленным фрагментом; при закрытии настроек музыка останавливается.</p>
+<h2 id="section-4">Консоль</h2>
+<p>Нажмите <strong>Консоль</strong> в заголовке панели. Она работает и без <code>config.developer</code>.</p>
+<ul>
+<li>Enter / NumEnter — выполнить команду; Shift+Enter — выполнить и закрыть.</li>
+<li>Tab — дополнить ввод; Escape / правая кнопка мыши — закрыть консоль.</li>
+<li>При пустом вводе показана история, при непустом — предложения. Известная команда, псевдоним или однозначный префикс показывает синтаксис.</li>
+<li><code>help</code> выводит список команд, <code>help команда</code> — подробную справку. <code>&lt;аргумент&gt;</code> обязателен, <code>[аргумент]</code> необязателен. Текст с пробелами заключайте в кавычки.</li>
+</ul>
+<p>Консоль выполняет зарегистрированные команды. Команда <code>exec</code> исполняет Python-код в основном Store игры: <code>exec counter = 10</code>, <code>exec print(counter)</code>. Весь текст после имени команды передаётся Python без обработки кавычек и обратных слешей; внешние кавычки вокруг кода не нужны. Поддерживается одна строка, включая несколько операторов через <code>;</code>. Вывод <code>print</code> и ошибки появляются в консоли. Команда <code>watch</code> вычисляет Python-выражения для наблюдения. Неверные аргументы отклоняются с пояснением и синтаксисом; после ошибки можно продолжать работу.</p>
+<p><code>watch имя</code> добавляет объект в раздел «Наблюдение», <code>watch "len(inventory)"</code> — результат выражения. Выражения вычисляются в основном Store игры примерно каждые 0,1 с, пока раздел виден и развёрнут; используйте выражения без побочных эффектов. Для ключей строк сохраняйте внутренние кавычки: <code>watch "inventory['key']"</code>. Значения выводятся через <code>repr</code> с ограничением длины. Ошибка отдельного выражения показывается рядом с ним и не мешает остальным; после появления объекта значение восстановится. Повторное добавление не создаёт дубликат. Список действует до перезагрузки скриптов и не записывается в сохранения. <code>unwatch имя</code> удаляет одну запись, <code>unwatch</code> или <code>unwatch *</code> — все.</p>
+<p>Команды выводятся голубым, результаты — зелёным, пути — бирюзовым, ошибки и traceback — красным. Python STDOUT (<code>print</code>, <code>sys.stdout.write</code>) и STDERR перехватываются даже при закрытой консоли; строки появляются после перевода строки. Отдельные лог-файлы и прямые записи в файловые дескрипторы ОС не перехватываются. Обычный лог и стандартный экран ошибки Ren’Py сохраняются.</p>
+<p>По умолчанию хранятся последние 200 строк вывода, включая команды, результаты и traceback. <code>loglimit 100</code> задаёт лимит от 1 до 2000 до следующей перезагрузки; старые строки сверх лимита отбрасываются. Перенос по ширине окна в лимит не входит.</p>
+<h2 id="commands">Команды</h2>
+<p>Без необязательных аргументов команды настроек показывают текущее значение.</p>
+<table>
+<thead>
+<tr>
+<th>Команда</th>
+<th>Действие</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>help [команда]</code> (<code>h</code>)</td>
+<td>Список команд или справка.</td>
+</tr>
+<tr>
+<td><code>clear</code> (<code>cls</code>)</td>
+<td>Очистить вывод.</td>
+</tr>
+<tr>
+<td><code>exec код</code></td>
+<td>Выполнить строку Python-кода в Store игры.</td>
+</tr>
+<tr>
+<td><code>watch выражение</code></td>
+<td>Добавить Python-выражение в раздел «Наблюдение».</td>
+</tr>
+<tr>
+<td><code>unwatch [выражение|*]</code></td>
+<td>Удалить указанное наблюдение или все без аргумента.</td>
+</tr>
+<tr>
+<td><code>loglimit [число]</code></td>
+<td>Лимит строк вывода: 1–2000.</td>
+</tr>
+<tr>
+<td><code>reload</code> (<code>rld</code>)</td>
+<td>Перезагрузить скрипты.</td>
+</tr>
+<tr>
+<td><code>autoreload [0|1]</code></td>
+<td>Показать или изменить автоперезагрузку.</td>
+</tr>
+<tr>
+<td><code>mainmenu</code></td>
+<td>Вернуться в главное меню без подтверждения и сохранения в слот выхода.</td>
+</tr>
+<tr>
+<td><code>quit</code></td>
+<td>Штатно выйти без подтверждения.</td>
+</tr>
+<tr>
+<td><code>forcequit</code></td>
+<td>Немедленно завершить процесс игры, без обработчиков выхода и сохранения настроек.</td>
+</tr>
+<tr>
+<td><code>windowsize [ширина высота]</code></td>
+<td>Показать физический размер окна или задать его, например <code>windowsize 1920 1080</code>. Ширина и высота задаются вместе; виртуальное разрешение игры не меняется.</td>
+</tr>
+<tr>
+<td><code>fullscreen [0|1]</code></td>
+<td>Оконный / полноэкранный режим.</td>
+</tr>
+<tr>
+<td><code>sound [0|1]</code></td>
+<td>Заглушить все микшеры / восстановить прежнее состояние.</td>
+</tr>
+<tr>
+<td><code>volume [микшер] [значение]</code> (<code>vol</code>)</td>
+<td>Громкость всех микшеров, одного микшера или установка от 0 до 1: <code>volume music 0.5</code>.</td>
+</tr>
+<tr>
+<td><code>pause [канал]</code> / <code>unpause [канал]</code></td>
+<td>Приостановить / возобновить указанный канал; без аргумента — все активные.</td>
+</tr>
+<tr>
+<td><code>screenshot</code> (<code>shot</code>)</td>
+<td>Скопировать снимок в буфер обмена Windows без записи на диск.</td>
+</tr>
+<tr>
+<td><code>savescreenshot</code></td>
+<td>Сохранить уникальный PNG в папке игры и вывести полный путь; буфер не меняется.</td>
+</tr>
+<tr>
+<td><code>lineno [0|1]</code></td>
+<td>Вывести файл, номер и текст текущей строки; <code>1</code> также копирует их в буфер обмена.</td>
+</tr>
+</tbody>
+</table>
+<p>Оба вида снимков исключают панель и консоль. <code>lineno</code> в меню поверх игры выбирает игровой контекст, в главном меню — текущую строку движка. Исходники в RPA поддерживаются; если исходник недоступен, выводится причина, буфер не меняется.</p>
+<h2 id="section-2">API для модов</h2>
+<p>Store <code>uds_api</code> версии 1.1 позволяет добавлять собственные текстовые разделы и команды консоли. Регистрация, параметры и примеры — в <a href="API.html">справке API</a>. Управление панелью остаётся у пользователя.</p>
+<h2 id="section-7">Совместимость</h2>
+<p>Мод использует собственные Store, экраны, стили и верхний слой с префиксом <code>uds_</code>. Игровые labels и screens не заменяются, <code>config.developer</code> не включается. В проектах без <code>mods</code> пункт настроек не регистрируется.</p>
+<p><code>fixes.rpy</code> добавляет недостающие повторы стрелок, Backspace и Delete для ввода в БЛ, а также Shift+R для перезагрузки и Shift+O для штатной консоли Ren’Py. Диагностика использует внутренние структуры Ren’Py 7.4.11; ошибки отдельного раздела показываются внутри панели.</p>
+<h2 id="section-8">Проверка</h2>
+<p>Из папки мода запустите с Python 3, указав путь к SDK:</p>
+<pre tabindex="0" aria-label="Пример кода"><code class="language-powershell">python tools\verify_renpy.py D:\renpy\renpy-7.4.11-sdk
+</code></pre>
+<p>Проверки охватывают API, консоль, ввод, компоновку, сохранение настроек, аудио и скриншоты. Они работают в отдельных временных проектах с <code>SDL_AUDIODRIVER=dummy</code>: без звука на устройстве, с проверкой декодирования и очередей.</p>
+<p>Чтобы дополнительно проверить повтор ввода с оригинальным <code>control/keymap.rpyc</code> БЛ, передайте папку игры вторым аргументом:</p>
+<pre tabindex="0" aria-label="Пример кода"><code class="language-powershell">python tools\verify_renpy.py D:\renpy\renpy-7.4.11-sdk &quot;D:\stiiim\steamapps\common\Everlasting Summer&quot;
+</code></pre>
+<h2 id="license">Лицензия</h2>
+<p>Код и документация Ultimate Debug System распространяются по <a href="LICENSE">лицензии MIT</a>. Copyright © 2026 140 kilograms of sex. Разрешены использование, изменение и распространение, включая коммерческое, при сохранении уведомления об авторстве и текста лицензии.</p>
+<p>Лицензия MIT распространяется только на код и документацию. Шрифты имеют отдельную лицензию, указанную ниже.</p>
+<p>Музыкальные произведения и записи в <code>assets/industrial_beat_st.ogg</code> и <code>assets/industrial_beat_lp.ogg</code> — © 2026 <strong>140 kilograms of sex</strong> — распространяются по <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Разрешены некоммерческое использование, распространение и переработка с указанием автора, ссылкой на лицензию и обозначением изменений. Полный текст лицензии и сведения об авторстве находятся в <a href="assets/MUSIC_LICENSE.txt">assets/MUSIC_LICENSE.txt</a>. На остальные аудиофайлы эта лицензия не распространяется.</p>
+<h2 id="credits">Авторство шрифтов</h2>
+<p>Шрифты <strong>PxPlus IBM CGA</strong> (<code>assets/cga.ttf</code>) и <strong>PxPlus IBM VGA 8x16</strong> (<code>assets/vga.ttf</code>) созданы <strong>VileR</strong>, 2020, и взяты из <a href="https://int10h.org/oldschool-pc-fonts/">The Ultimate Oldschool PC Font Pack v2.2</a>. Они распространяются по лицензии <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Полный текст лицензии и сведения об авторстве находятся в <a href="assets/FONT_LICENSE.txt">assets/FONT_LICENSE.txt</a>.</p>
+</article>
+<footer><a href="#top">К началу страницы</a></footer>
+</main>
+</div>
+</body>
+</html>

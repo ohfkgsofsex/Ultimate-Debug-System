@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>API для модов — Ultimate Debug System</title>
+<style>
+:root { color-scheme: light dark; --bg:#ffffff; --ink:#242a30; --muted:#57616b; --line:#dce1e5; --soft:#f3f5f6; --accent:#006c68; --select:#ceeae6; }
+* { box-sizing:border-box; }
+html { scroll-padding-top:2rem; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.75 system-ui,-apple-system,"Segoe UI",sans-serif; }
+a { color:var(--accent); text-underline-offset:.2em; text-decoration-thickness:1px; }
+a:hover { text-decoration-thickness:2px; }
+:focus-visible { outline:2px solid var(--accent); outline-offset:4px; }
+::selection { background:var(--select); color:var(--ink); }
+.skip { position:absolute; left:1rem; top:-8rem; padding:.5rem 1rem; background:var(--bg); z-index:2; }
+.skip:focus { top:1rem; }
+header { max-width:1180px; margin:auto; padding:24px 32px; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; gap:20px; }
+.brand { color:var(--ink); font-weight:650; text-decoration:none; line-height:1.4; }
+.documents { display:flex; gap:24px; flex-wrap:wrap; font-size:14px; }
+.documents a { color:var(--muted); text-decoration:none; }
+.documents a[aria-current] { color:var(--accent); text-decoration:underline; font-weight:600; }
+.layout { display:grid; grid-template-columns:230px minmax(0,1fr); gap:64px; max-width:1180px; margin:auto; padding:48px 32px 72px; }
+aside { align-self:start; position:sticky; top:24px; max-height:calc(100vh - 48px); overflow:auto; scrollbar-width:thin; scrollbar-color:var(--line) var(--bg); padding:0 6px 6px 0; }
+.contents-label { margin:0 0 16px; font-size:14px; font-weight:650; }
+.contents { list-style:none; padding:0; margin:0; }
+.contents li { margin:0 0 10px; font-size:14px; line-height:1.5; }
+.contents a { color:var(--muted); text-decoration:none; }
+.contents a:hover { color:var(--accent); text-decoration:underline; }
+main { min-width:0; max-width:74ch; }
+h1,h2,h3 { line-height:1.25; text-wrap:balance; }
+h1 { font-size:clamp(28px,3vw,40px); letter-spacing:-.025em; margin:0 0 24px; font-weight:700; }
+h2 { font-size:25px; letter-spacing:-.015em; margin:56px 0 20px; padding-top:24px; border-top:1px solid var(--line); }
+h3 { font-size:20px; margin:32px 0 12px; }
+p { margin:0 0 20px; overflow-wrap:anywhere; }
+ul,ol { padding-left:24px; margin:0 0 24px; }
+li { padding-left:3px; margin:0 0 10px; overflow-wrap:anywhere; }
+code { font: .88em/1.6 Consolas,"Cascadia Mono","Liberation Mono",monospace; background:var(--soft); border-radius:3px; padding:2px 5px; overflow-wrap:anywhere; }
+pre { background:var(--soft); border:1px solid var(--line); border-radius:6px; padding:20px; margin:24px 0; overflow:auto; scrollbar-width:thin; scrollbar-color:var(--muted) var(--soft); tab-size:4; }
+pre code { background:none; padding:0; border-radius:0; overflow-wrap:normal; font-size:14px; }
+pre:focus-visible { outline-offset:3px; }
+blockquote { margin:24px 0; padding:20px; background:var(--soft); border:1px solid var(--line); }
+blockquote p:last-child { margin-bottom:0; }
+table { display:block; overflow:auto; border-collapse:collapse; margin:24px 0; font-variant-numeric:tabular-nums; }
+th,td { padding:10px 16px; border:1px solid var(--line); text-align:left; }
+footer { margin-top:56px; padding-top:20px; border-top:1px solid var(--line); font-size:14px; }
+.mobile-contents { display:none; }
+@media (prefers-color-scheme:dark) { :root { --bg:#191d21; --ink:#e0e5e9; --muted:#a9b3bc; --line:#3a424a; --soft:#23292f; --accent:#87d4c8; --select:#315751; } }
+@media (max-width:900px) { .layout { gap:32px; grid-template-columns:200px minmax(0,1fr); } }
+@media (max-width:720px) { header { padding:20px; align-items:flex-start; flex-direction:column; gap:12px; } .layout { display:block; padding:28px 20px 48px; } aside { display:none; } .mobile-contents { display:block; border:1px solid var(--line); border-radius:6px; padding:12px 16px; margin:0 0 28px; } summary { cursor:pointer; font-weight:600; } .mobile-contents .contents { margin-top:16px; } h2 { font-size:23px; margin-top:40px; } pre { padding:16px; } }
+@media print { :root { color-scheme:light; --bg:white; --ink:black; --muted:#444; --line:#ccc; --soft:#f5f5f5; --accent:#00534f; } body { font-size:11pt; } header,aside,.mobile-contents,.skip,footer { display:none; } .layout { display:block; padding:0; } main { max-width:none; } h1,h2,h3 { break-after:avoid; } pre { white-space:pre-wrap; overflow-wrap:anywhere; break-inside:avoid; } pre code { white-space:pre-wrap; overflow-wrap:anywhere; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Перейти к содержимому</a>
+<header><a class="brand" href="README.html">Ultimate Debug System</a><nav class="documents" aria-label="Документация"><a href="README.html">Руководство</a><a href="API.html" aria-current="page">API для модов</a></nav></header>
+<div class="layout">
+<aside><nav aria-label="Оглавление"><p class="contents-label">На этой странице</p><ul class="contents"><li><a href="#section-1">Пример раздела</a></li><li><a href="#section-2">Параметры раздела</a></li><li><a href="#section-4">Пример команды</a></li><li><a href="#command-parameters">Параметры команды</a></li></ul></nav></aside>
+<main id="content">
+<details class="mobile-contents"><summary>На этой странице</summary><nav aria-label="Оглавление на узком экране"><ul class="contents"><li><a href="#section-1">Пример раздела</a></li><li><a href="#section-2">Параметры раздела</a></li><li><a href="#section-4">Пример команды</a></li><li><a href="#command-parameters">Параметры команды</a></li></ul></nav></details>
+<article><h1 id="top">API для модов</h1>
+<p>Store <code>uds_api</code>, версия <code>API_VERSION == (1, 1)</code>: текстовые разделы через <code>register_section()</code>, команды консоли через <code>register_command()</code> (с версии 1.1). API 1.1 совместим с разделами для 1.0; старый Store <code>udm_api</code> остаётся псевдонимом.</p>
+<p>Определяйте функции в своём Store и регистрируйте их при каждом запуске в <code>init python</code> с приоритетом 0 или выше. API создаётся на <code>init -90</code>. Функции и реестры не сохраняются в <code>persistent</code>; там хранятся только настройки пользователя. Включение и порядок разделов пользователь настраивает сам.</p>
+<h2 id="section-1">Пример раздела</h2>
+<p>Проверка наличия API позволяет моду работать и без установленной панели:</p>
+<pre tabindex="0" aria-label="Пример кода"><code class="language-renpy">init python in mymod_debug:
+    import renpy.store as game_store
+
+    def stats():
+        score = getattr(game_store, 'mymod_score', 0)
+        return &quot;Очки: %s\nМетка: [тест]&quot; % score
+
+init python:
+    mymod_uds = getattr(renpy.store, 'uds_api', None)
+    if mymod_uds is not None and mymod_uds.API_VERSION[0] == 1:
+        mymod_uds.register_section(
+            &quot;mymod.stats&quot;, &quot;Мой мод: показатели&quot;, mymod_debug.stats,
+            description=&quot;Очки и состояние моего мода&quot;,
+            interval=.5, expanded=True)
+</code></pre>
+<h2 id="section-2">Параметры раздела</h2>
+<pre tabindex="0" aria-label="Пример кода"><code class="language-python">uds_api.register_section(
+    section_id, title, provider,
+    description='', interval=.25,
+    enabled=True, expanded=False, replace=False)
+</code></pre>
+<ul>
+<li><code>section_id</code> — уникальный ID вида <code>mymod.stats</code>. Префикс до точки начинается с латинской буквы и содержит буквы, цифры и <code>_</code>; после точки допустимы также <code>-</code> и точки. Встроенные разделы заменить нельзя.</li>
+<li><code>title</code> — непустой заголовок; <code>description</code> — подсказка. Русский текст поддерживается.</li>
+<li><code>provider</code> — быстрая функция без аргументов, возвращающая текст. Для нескольких строк используйте <code>\n</code>.</li>
+<li><code>interval</code> — конечное число секунд, не меньше <code>0.1</code>. Результат кэшируется на этот срок.</li>
+<li><code>enabled</code>, <code>expanded</code> — начальные включение и раскрытие (<code>True</code> / <code>False</code>); сохранённый выбор пользователя важнее.</li>
+<li><code>replace=True</code> заменяет свой раздел, сохраняя порядок и настройки. Без него повторный ID вызывает <code>ValueError</code>. Функция возвращает ID раздела.</li>
+</ul>
+<p>Провайдер опрашивается только при видимых панели и развёрнутом разделе. Он выполняется в потоке игры: только чтение данных, без <code>pause</code>, переходов, изменения настроек панели, файловых и сетевых операций. Вывод ограничен 512 символами; теги и скобки отображаются буквально, исключения — внутри раздела.</p>
+<h2 id="section-4">Пример команды</h2>
+<pre tabindex="0" aria-label="Пример кода"><code class="language-renpy">init python in mymod_commands:
+    def echo(text, count=1):
+        if not 1 &lt;= count &lt;= 10:
+            raise ValueError('Число повторов: от 1 до 10.')
+        return '\n'.join([text] * count)
+
+init python:
+    mymod_uds = getattr(renpy.store, 'uds_api', None)
+    if mymod_uds is not None and mymod_uds.API_VERSION &gt;= (1, 1) and mymod_uds.API_VERSION[0] == 1:
+        mymod_uds.register_command(
+            ('mymod_echo', 'mymod_e'),
+            'Повторяет текст от 1 до 10 раз.',
+            arguments=(unicode, int), optional=1)(mymod_commands.echo)
+</code></pre>
+<p>В консоли:</p>
+<pre tabindex="0" aria-label="Пример кода"><code class="language-text">mymod_echo &quot;Привет, лагерь!&quot; 2
+mymod_e &quot;Одна строка&quot;
+help mymod_echo
+</code></pre>
+<h2 id="command-parameters">Параметры команды</h2>
+<p><code>register_command(aliases, description, arguments=(), optional=0)</code> возвращает декоратор; декоратор возвращает исходную функцию.</p>
+<ul>
+<li><code>aliases</code> — непустой список или кортеж имён: первое основное, остальные — псевдонимы. Начало — латинская буква, далее буквы, цифры, <code>_</code>, <code>-</code>. Регистр не учитывается; используйте префикс своего мода. Повтор имени, включая встроенные команды, вызывает <code>ValueError</code> без частичной регистрации.</li>
+<li><code>description</code> — непустая справка.</li>
+<li><code>arguments</code> — список или кортеж преобразователей, например <code>(unicode, int, float)</code>. В Python 2 для текста нужен <code>unicode</code>. Для флага <code>0</code>/<code>1</code> используйте свой преобразователь: <code>bool('0')</code> возвращает <code>True</code>. <code>NaN</code> и бесконечность запрещены.</li>
+<li><code>optional</code> — число необязательных аргументов в конце списка; им нужны значения по умолчанию в функции. Без аргументов используйте <code>arguments=()</code> и функцию без параметров.</li>
+</ul>
+<p>Команда появляется в справке, подсказках и автодополнении; синтаксис строится по именам параметров функции. Количество и типы аргументов проверяются до вызова. Передаются позиционные аргументы: текст с пробелами — в кавычках, синтаксис <code>name=value</code> не поддерживается.</p>
+<p>Обработчик выполняется в потоке игры и может менять состояние мода. Его результат выводится зелёным, <code>None</code> не создаёт вывода, исключения показываются красным с traceback. Для нескольких строк используйте <code>\n</code>; теги отображаются буквально. <code>print</code> и STDERR тоже попадают в консоль, весь вывод ограничен текущим <code>loglimit</code>.</p>
+</article>
+<footer><a href="#top">К началу страницы</a></footer>
+</main>
+</div>
+</body>
+</html>

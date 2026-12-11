@@ -1,0 +1,74 @@
+# Ren'Py: compiled scripts, runtime caches and saves.
+*.rpyc
+*.rpymc
+*.rpyb
+cache/
+saves/
+*.save
+persistent
+persistent.new
+
+# Ren'Py: logs, crash reports and profiling output.
+*.log
+log.txt
+log-*.txt
+traceback.txt
+errors.txt
+lint.txt
+profile.txt
+memory.txt
+
+# Generated builds and distributions. Keep source assets and .rpa archives.
+/build/
+/dist/
+/distributions/
+/*-dists/
+
+# Local test suites, fixtures and verification tools.
+test/
+tests/
+testing/
+fixtures/
+test_*.py
+*_test.py
+verify_*.py
+test_*.rpy
+*_test.rpy
+/assets/filament_test.ogg
+
+# Test results, screenshots and reports.
+verification/
+test-results/
+test_results/
+test-reports/
+htmlcov/
+coverage/
+.coverage
+.coverage.*
+coverage.xml
+junit.xml
+.pytest_cache/
+.tox/
+.nox/
+
+# Python bytecode, environments and tool caches.
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.mypy_cache/
+.ruff_cache/
+
+# Temporary files, editor settings and OS metadata.
+/tmp/
+/temp/
+*.tmp
+*.bak
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini
