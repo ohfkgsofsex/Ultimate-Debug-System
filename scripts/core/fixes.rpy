@@ -1,5 +1,7 @@
-# Apply after ES replaces the SDK keymap in control/keymap.rpyc (init 12).
 init 999 python hide:
+    import renpy.exports as renpy
+    from store import config
+
     for action, key in (
             ('input_left', 'repeat_K_LEFT'),
             ('input_right', 'repeat_K_RIGHT'),
