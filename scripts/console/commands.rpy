@@ -49,7 +49,7 @@ init -70 python in uds_console:
                 parts.append(('  Псевдонимы: ' + ', '.join(item[0][1:]) + '\n', 'path'))
         if not name:
             parts.append(('<...> — обязательный аргумент; [...] — необязательный.\nint — целое число, float — число с плавующей точкой, str — текст, bool — 0/1 или True/False.\n', 'warning'))
-        parts.append(('Тип в круглых скобках повторяется без верхнего лимита: <args:(str)> — минимум одна строка; [args:(str)] — ноль или больше.', 'warning'))
+            parts.append(('Тип в круглых скобках повторяется без верхнего лимита: <args:(str)> — минимум одна строка; [args:(str)] — ноль или больше.', 'warning'))
         return Message(*parts)
 
     @console.register(('lineno',), 'Выводит текущую строку сценария. Сохраняет результат в буфер обмена если параметр равен True.', (boolean,), 1)
